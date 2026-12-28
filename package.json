@@ -1,0 +1,9 @@
+{
+  "name": "ohl-v11-throwaway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --input-type=module -e \"import('./src/calc.js').then(m=>{ if(m.add(2,3)!==5) throw new Error('bad sum'); console.log('calc ok'); })\""
+  }
+}
