@@ -1,0 +1,27 @@
+# Copy to .github/workflows/fixtures.yml in a GitHub mirror of this generator
+# to gate releases on the pure-module fixtures + mocked GitHub scenarios.
+name: OpenHands Lite fixtures
+on:
+  push:
+    paths:
+      - "src/**"
+      - ".github/workflows/fixtures.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - ".github/workflows/fixtures.yml"
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run pure-module fixtures + mocked GitHub scenarios
+        run: node src/tools/fixtures.mjs
+      - name: Check that no token-like literal is committed in src/
+        run: |
+          if grep -rnE "ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}" src/ --include="*.js" --include="*.mjs" --exclude="selftest.js" --exclude="fixtures.mjs"; then
+            echo "token-like literal found in src/"; exit 1;
+          fi
